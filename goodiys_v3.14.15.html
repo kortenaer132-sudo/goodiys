@@ -1738,7 +1738,7 @@ h1,h2,h3,.dash-tile strong,.dash-tile b,.note-title,.group-label{font-family:var
   async function importSyncFiles(files){try{const data=[];for(const f of files)data.push(parseSync(await f.text()));conflicts=0;let changed=false;for(const d of data)changed=await mergeIn(d,false)||changed;writeInfo({last:Date.now(),review:false});syncNote(conflicts?`Conflict detected: ${conflicts} note(s) kept as "conflict copy".`:changed?"Merged. Changes from the sync file were added.":"Already up to date.");renderSync()}
     catch(e){syncNote("Couldn't merge that file: "+(e instanceof SyntaxError?"it isn't complete JSON.":e.message),true)}}
   let zipLoad;
-  const loadZip=()=>window.JSZip?Promise.resolve():zipLoad||=new Promise((ok,fail)=>{const s=el("script");s.src=JSZIP_URL;s.onload=ok;s.onerror=()=>{zipLoad=null;s.remove();fail(Error("offline"))};document.head.append(s)});
+  const loadZip=()=>window.JSZip?Promise.resolve():zipLoad||=new Promise((ok,fail)=>{const s=el("script");s.src=JSZIP_URL;s.integrity="sha512-XMVd28F1oH/O71fzwBnV7HucLxVwtxf26XV8P4wPk26EDxuGZ91N8bsOttmnomcCD3CS5ZMRL50H0GgOHvegtg==";s.crossOrigin="anonymous";s.onload=ok;s.onerror=()=>{zipLoad=null;s.remove();fail(Error("offline"))};document.head.append(s)});
   async function exportZip(){commitCell();flushSave();try{await loadZip()}catch{return syncNote("The .zip tool needs an internet connection the first time.",true)}
     const zip=new JSZip();for(const f of buildVault())f.text!==undefined?zip.file("Goodiys/"+f.path,f.text):zip.file("Goodiys/"+f.path,f.base64,{base64:true});
     download(await zip.generateAsync({type:"blob",compression:"DEFLATE"}),"goodiys-obsidian.zip");syncNote("Saved goodiys-obsidian.zip. Extract it into your vault.")}
