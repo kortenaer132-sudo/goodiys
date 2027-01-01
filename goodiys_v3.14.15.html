@@ -292,7 +292,7 @@ textarea{resize:none!important}
 .project-list,.cat-toggles{display:flex;flex-wrap:wrap;gap:6px}.cat-toggles{margin:10px 0}
 .project-chip,.cat-toggles button{min-height:38px;max-width:100%;overflow-wrap:anywhere;border-radius:99px;padding:6px 14px;font-size:13px}
 .cat-toggles button{background:transparent;border-color:var(--line)}.cat-toggles button.on{background:var(--surface-hover);border-color:var(--accent-primary)}
-.money-layout{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:1000px){.money-layout{grid-template-columns:minmax(0,1fr)}}
+.money-layout{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:14px;align-items:start}@media(max-width:1060px){.money-layout{grid-template-columns:minmax(0,1fr)}}
 .money-expr{font-size:30px;font-weight:700;text-align:right;overflow-wrap:anywhere;min-height:40px}.money-msg{font-size:12px;color:var(--muted);text-align:right;min-height:18px;margin-bottom:8px}
 .money-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.money-keys button{min-height:48px;font-size:19px}.money-keys .wide{grid-column:span 2}
 .money-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.money-actions button{min-height:46px}
@@ -334,7 +334,8 @@ details.more>summary{font-size:26px!important;line-height:1;min-width:40px;justi
 #appRows.app-grid,.app-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:8px}.app-item .app-tile{min-height:72px!important;padding:8px 4px 2px!important;gap:4px}.app-item .app-logo{width:34px;height:34px}
 .app-item .app-tools{justify-content:flex-end!important;border:0!important;margin:0!important;padding:0 2px 2px!important}.app-item .app-wrench{min-width:32px!important;min-height:32px!important;padding:0!important;border:0!important;display:inline-flex;align-items:center;justify-content:center}
 .card-top>.title-row{width:100%;align-self:stretch}.title-row>.name{flex:1;min-width:0;max-width:none!important}.title-row>details.more{margin-left:auto;flex:none}#page-archives .action-row{width:auto!important;border:0!important;margin:0!important;padding:0!important;gap:6px}</style><style>#aiAdd{display:none!important}.app-item.local .app-tile{padding-top:30px!important}.page-header{position:relative}.page-header>.cat-more{position:absolute;top:0;right:0;margin:0}.page-header:has(>.cat-more){padding-right:52px}.page-header:has(>.cat-more[open]){z-index:30}details.more>summary svg{display:block}</style>
-<style>.todo-card .note-tools>.manage{margin:0!important;padding:6px 10px!important;font-size:12px!important;white-space:nowrap;min-height:40px}@media(max-width:600px){#libList.lib-grid:has(>.lib-item,>.lib-series){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px;align-items:start}#libList .lib-card:is(.lib-item,.lib-series){display:block}#libList .lib-card:is(.lib-item,.lib-series)>.lib-cover{width:100%;height:auto;aspect-ratio:2/3;margin:0;border-radius:0}#libList .lib-card:is(.lib-item,.lib-series)>.lib-body{padding:8px}#libList .lib-item .lib-head{flex-wrap:wrap}#libList .lib-item .lib-head>h3{order:-1;flex:1 0 100%}}</style>
+<style>.todo-card .note-tools>.manage{margin:0!important;padding:6px 10px!important;font-size:12px!important;white-space:nowrap;min-height:40px}@media(max-width:600px){#libList.lib-grid:has(>.lib-item,>.lib-series){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px;align-items:start}#libList .lib-card:is(.lib-item,.lib-series){display:block}#libList .lib-card:is(.lib-item,.lib-series)>.lib-cover{width:100%;height:auto;aspect-ratio:2/3;margin:0;border-radius:13px 13px 0 0}#libList .lib-card:is(.lib-item,.lib-series)>.lib-body{padding:8px}#libList .lib-item .lib-head{flex-wrap:wrap}#libList .lib-item .lib-head>h3{order:-1;flex:1 0 100%}}@media (max-width:700px){#libList .lib-card:nth-child(even) .lib-head:has(>.grip)>details.more>.more-menu{left:auto;right:0}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -1124,14 +1125,14 @@ details.more>summary{font-size:26px!important;line-height:1;min-width:40px;justi
     lib.money=old?lib.money.map(x=>x.id===rec.id?rec:x):[...lib.money,rec];dlg.close();persist();renderMoney()}
   function debtPay(d,text){const v=moneyValue(text),amount=v===null?0:toStored(v),cash=moneyTotals(lib.money).cash,say=t=>tell("Payment not recorded",t,"!");
     if(amount<=0)return say("Enter an amount above zero.");if(amount>d.left)return say(`Only ${rp(d.left)} is left.`);if(d.dir==="owe"&&amount>cash)return say(`Only ${rp(cash)} is available.`);
-    if(d.pays.some(x=>x.amount===amount&&Date.now()-x.at<10000))return say("The same payment was just recorded.");
     lib.money.push({id:makeId(),type:"pay",debt:d.id,amount,at:Date.now()});persist();renderMoney()}
+  const openPays=new Set();
   function renderDebts(){const all=debtList().sort((a,b)=>a.done-b.done||(a.due||"9").localeCompare(b.due||"9")),open=all.filter(x=>!x.done),sum=k=>open.filter(x=>x.dir===k).reduce((n,x)=>n+x.left,0),next=open.find(x=>x.due&&!x.late);
     const add=el("div","row");add.append(btn("＋ I borrowed",()=>debtForm(null,"owe")),btn("＋ I lent",()=>debtForm(null,"lent")));
     const lines=[["I owe",rp(sum("owe"))],["Owed to me",rp(sum("lent"))],["Total outstanding",rp(sum("owe")+sum("lent"))],["Active / settled / overdue",`${open.length} / ${all.length-open.length} / ${open.filter(x=>x.late).length}`],["Next due",next?`${next.due} · ${next.name}`:"None"]].map(([k,v])=>el("p","money-line",k+": "+v));
     $("moneyDebts").replaceChildren(el("h2","","Debts"),...lines,add,...all.map(d=>{const c=el("div","debt "+d.dir+(d.late?" late":""));c.append(el("strong","",`${d.dir==="owe"?"I owe":"Owes me"}: ${d.name}`),el("small","",`${rp(d.left)} left of ${rp(d.total)} · ${d.done?"Settled":d.late?"Overdue":"Active"}`),el("small","",`Started ${d.date}${d.due?" · due "+d.due:""}${d.interest?" · interest "+rp(d.interest):""}${d.note?" · "+d.note:""}`));
-      if(d.pays.length){const det=el("details");det.append(el("summary","",`${d.pays.length} payment(s)`),...d.pays.map(x=>{const r=el("div","money-row");r.append(el("small","",`${dayKey(new Date(x.at))} · ${rp(x.amount)}`),btn("✕",async()=>{if(await askDelete("Delete this payment?",rp(x.amount))){dropEntry(x);persist();renderMoney()}},"ghost"));return r}));c.append(det)}
-      const row=el("div","row");if(!d.done){const i=el("input","field");i.inputMode="decimal";i.placeholder=`Payment (${inK()?"k":curCode()})`;i.setAttribute("aria-label","Payment for "+d.name);row.append(i,btn("Pay",()=>debtPay(d,i.value)),btn("Pay all",()=>debtPay(d,String(d.left/unit()))))}
+      if(d.pays.length){const det=el("details");det.open=openPays.has(d.id);det.addEventListener("toggle",()=>{if(det.isConnected)det.open?openPays.add(d.id):openPays.delete(d.id)});det.append(el("summary","",`${d.pays.length} payment(s)`),...d.pays.map(x=>{const r=el("div","money-row");r.append(el("small","",`${dayKey(new Date(x.at))} · ${rp(x.amount)}`),btn("✕",async()=>{if(await askDelete("Delete this payment?",rp(x.amount))){dropEntry(x);persist();renderMoney()}},"ghost"));return r}));c.append(det)}
+      const row=el("div","row");if(!d.done){const i=el("input","field");i.inputMode="decimal";i.placeholder=inK()?"k":curCode();i.setAttribute("aria-label","Payment for "+d.name);row.append(i,btn("Pay",()=>debtPay(d,i.value)),btn("Pay all",()=>debtPay(d,String(d.left/unit()))))}
       const mark=v=>{lib.money=lib.money.map(x=>x.id===d.id?{...x,settled:v}:x);persist();renderMoney()};
       if(d.settled)row.append(btn("Reopen",()=>mark(false),"ghost"));else if(!d.done)row.append(btn("Mark settled",()=>mark(true),"ghost"));
       row.append(btn("Edit",()=>debtForm(d),"ghost"),btn("Delete",async()=>{if(await askDelete("Delete this debt?","Its payments are removed too, and your balance is recalculated.")){dropEntry(d);persist();renderMoney()}},"ghost"));c.append(row);return c}))}
@@ -1846,7 +1847,7 @@ details.more>summary{font-size:26px!important;line-height:1;min-width:40px;justi
     const item=x=>({id:str(x.id)||makeId(),title:str(x.title),type:str(x.type),genre:str(x.genre),notes:str(x.notes),cover:okCover(x.cover),...(x.coverOff&&{coverOff:true})});
     return{currency:Object.hasOwn(CURRENCIES,d?.currency)?d.currency:"",money:list("money").filter(x=>x.id&&Object.hasOwn(MONEY_TYPES,x.type)&&Number.isFinite(x.amount)&&x.amount>0&&x.amount<=Number.MAX_SAFE_INTEGER).map(x=>({id:String(x.id),type:x.type,amount:x.amount,at:Number(x.at)||0,...(x.type==="pay"?{debt:String(x.debt)}:x.type==="debt"?{dir:x.dir==="lent"?"lent":"owe",name:String(x.name||""),interest:Number(x.interest)>0?Number(x.interest):0,date:String(x.date||""),due:String(x.due||""),note:String(x.note||""),settled:!!x.settled}:{})})),
       novels:list("novels").map(x=>({...item(x),creator:str(x.creator),completed:!!x.completed,...(x.isbn&&{isbn:str(x.isbn)})})),
-      films:list("films").map(x=>({...item(x),hours:hoursOf(x.hours)})),
+      films:list("films").map(x=>({...item(x),hours:hoursOf(x.hours),completed:!!x.completed})),
       games:list("games").map(x=>({...item(x),hours:hoursOf(x.hours),status:str(x.status)||"Backlog",previous:str(x.previous),released:str(x.released),series:str(x.series)})),
       series:list("series").map(x=>({id:str(x.id)||makeId(),name:str(x.name)||"Series",cover:okCover(x.cover),mode:x.mode==="story"?"story":"release",release:Array.isArray(x.release)?x.release.map(String):null,story:Array.isArray(x.story)?x.story.map(String):null})),
       statuses:[...new Set((Array.isArray(d?.statuses)?d.statuses:[]).map(String).filter(Boolean))],
@@ -1866,12 +1867,12 @@ details.more>summary{font-size:26px!important;line-height:1;min-width:40px;justi
   const doneToggle=(on,fn)=>{const b=btn(on?"✓ Completed":"○ Not completed",fn,"lib-done"+(on?" on":""));b.setAttribute("aria-pressed",on);return b};
   function removeItem(kind,x){return async()=>{if(!await askDelete(`Delete "${x.title||"Untitled"}"?`,kind==="ebooks"?"Its progress and notes are removed. The file itself is not touched.":"It is removed from your library."))return;lib[kind]=lib[kind].filter(y=>y.id!==x.id);if(kind==="ebooks"){lib.reading=lib.reading.filter(y=>y.id!==x.id);bookFiles.delete(x.id);dropBookCover(x.id)}if(kind==="games")dropEmptySeries();persist();renderLibrary()}}
   const dropEmptySeries=()=>lib.series=lib.series.filter(s=>lib.games.some(g=>g.series===s.id));
-  function toggleDone(kind,x){if(kind==="novels")x.completed=!x.completed;else if(x.status==="Completed")x.status=x.previous&&x.previous!=="Completed"?x.previous:"Backlog";else{x.previous=x.status;x.status="Completed"}persist();renderLibrary()}
+  function toggleDone(kind,x){if(kind==="novels"||kind==="films")x.completed=!x.completed;else if(x.status==="Completed")x.status=x.previous&&x.previous!=="Completed"?x.previous:"Backlog";else{x.previous=x.status;x.status="Completed"}persist();renderLibrary()}
   function itemCard(kind,x){const c=el("article","lib-card lib-item");c.dataset.lib=x.id;const body=el("div","lib-body"),head=el("div","lib-head");
-    head.append(dragHandle(c,x.id,ids=>{reorder(lib[kind],ids);persist();renderLibrary()}),el("h3","",(x.title||"Untitled")+((kind==="novels"?x.completed:kind==="games"&&x.status==="Completed")?" ✓":"")));body.append(head);
+    head.append(dragHandle(c,x.id,ids=>{reorder(lib[kind],ids);persist();renderLibrary()}),el("h3","",(x.title||"Untitled")+((((kind==="novels"||kind==="films")&&x.completed)||(kind==="games"&&x.status==="Completed"))?" ✓":"")));body.append(head);
     if(kind==="novels"&&x.creator)body.append(el("div","lib-sub",x.creator));
     body.append(tagRow([kind==="games"?x.status:"",x.type,x.genre]));
-    if(kind!=="films")body.append(doneToggle(kind==="novels"?x.completed:x.status==="Completed",()=>toggleDone(kind,x)));
+    body.append(doneToggle(kind==="novels"||kind==="films"?!!x.completed:x.status==="Completed",()=>toggleDone(kind,x)));
     const tools=el("div","note-tools");tools.append(notesButton(kind,x),btn("Edit",()=>openLibEditor(kind,x)),btn("Delete",removeItem(kind,x)));body.append(tools);if(x.notes)head.append(noteFlag(notesButton(kind,x)));c.append(coverBox(x.cover,x.title),body);return c}
   function seriesGames(s){const games=lib.games.filter(g=>g.series===s.id).reverse(),saved=s[s.mode];
     if(saved){const pos=g=>{const i=saved.indexOf(g.id);return i<0?saved.length:i};return games.sort((a,b)=>pos(a)-pos(b))}
@@ -1893,7 +1894,7 @@ details.more>summary{font-size:26px!important;line-height:1;min-width:40px;justi
     if(b.author)body.append(el("div","lib-sub",b.author));if(bookFolder(b))body.append(el("div","lib-sub",bookFolder(b)));body.append(tagRow([b.format,BOOK_STATUS[r.status],...r.categories]));
     body.append(el("div","lib-sub",r.total?`Page ${r.current} of ${r.total} · ${bookPct(b)}%`:`Page ${r.current} · total unknown`),makeBar(bookPct(b),b.title+" reading progress"));
     if(!bookFiles.has(b.id))body.append(el("div","lib-sub","File not connected on this device"));
-    const tools=el("div","note-tools"),open=btn("Open",()=>openBookFile(b));open.disabled=!bookFiles.has(b.id);tools.append(btn("Details",()=>openBookEditor(b)),open,btn("Delete",removeItem("ebooks",b)));body.append(tools);if(r.notes){const f=noteFlag(btn("",()=>openBookEditor(b)));f.setAttribute("aria-label","View notes for "+b.title);head.append(f)}
+    const tools=el("div","note-tools"),open=btn("Open",()=>openBookFile(b));open.disabled=!bookFiles.has(b.id);tools.append(open,btn("Edit",()=>openBookEditor(b)),btn("Delete",removeItem("ebooks",b)));body.append(tools);if(r.notes){const f=noteFlag(btn("",()=>openBookEditor(b)));f.setAttribute("aria-label","View notes for "+b.title);f.title="View notes";head.append(f)}
     c.append(coverBox(bookCover(b),b.title),body);return c}
   function visibleBooks(){const f=bookFilter,list=lib.ebooks.filter(b=>{const r=readingOf(b.id),folder=bookFolder(b);
       return(!f.format||b.format===f.format)&&(!f.status||r.status===f.status)&&(f.folder==="*"||(f.folder===""?folder==="":folder===f.folder||folder.startsWith(f.folder+"/")))&&(!f.category||r.categories.includes(f.category))&&matches([b.title,b.author,b.path,folder,b.format,r.notes,...r.categories,BOOK_STATUS[r.status]])});
@@ -2056,6 +2057,25 @@ details.more>summary{font-size:26px!important;line-height:1;min-width:40px;justi
   function matchImage(name,images,count){const s=stem(name);return images.find(i=>stem(i.name)===s)||images.find(i=>[s+"cover","cover"+s].includes(stem(i.name)))||images.find(i=>/^(cover|folder|front)\.(jpe?g|png|webp)$/i.test(i.name))||(count===1&&images.length===1?images[0]:null)}
   function showBookCover(id,blob){const old=bookCovers.get(id);if(old)URL.revokeObjectURL(old);bookCovers.set(id,URL.createObjectURL(blob))}
   function setBookCover(id,blob){showBookCover(id,blob);folderDb("readwrite",s=>s.put(blob,"cover:"+id)).catch(()=>{})}
+  // A PDF with no cover of its own shows its first page. pdf.js is only loaded when one is needed.
+  let pdfLoad=null;
+  const loadPdf=()=>window.pdfjsLib?Promise.resolve():pdfLoad||=new Promise((ok,fail)=>{const s=el("script");s.src="pdf.min.js";s.onload=ok;s.onerror=()=>{pdfLoad=null;s.remove();fail(Error("pdf.min.js did not load"))};document.head.append(s)});
+  async function pdfCover(id,getFile){let task,timer;try{
+      if(bookCovers.has(id)||await folderDb("readonly",s=>s.getKey("cover:"+id)).catch(()=>null))return;
+      const file=await getFile();await loadPdf();pdfjsLib.GlobalWorkerOptions.workerSrc="pdf.worker.min.js";
+      // isEvalSupported stays off so a crafted PDF cannot run script on this page.
+      // Only the parts page 1 needs are read from the file, so a very large PDF doesn't fill the memory.
+      let fail;const stuck=new Promise((_,no)=>{fail=no;timer=setTimeout(()=>no(Error("timed out")),60000)});
+      const range=new pdfjsLib.PDFDataRangeTransport(file.size,null);
+      range.requestDataRange=(from,to)=>file.slice(from,to).arrayBuffer().then(data=>range.onDataRange(from,new Uint8Array(data))).catch(fail);
+      task=pdfjsLib.getDocument({range,disableAutoFetch:true,disableStream:true,isEvalSupported:false});
+      const draw=async()=>{const page=await(await task.promise).getPage(1),view=page.getViewport({scale:400/page.getViewport({scale:1}).width}),canvas=el("canvas");
+      canvas.width=Math.round(view.width);canvas.height=Math.min(Math.round(view.height),1200);
+      await page.render({canvasContext:canvas.getContext("2d"),viewport:view,intent:"print"}).promise;
+      return new Promise(ok=>canvas.toBlob(ok,"image/jpeg",.85))};
+      const blob=await Promise.race([draw(),stuck]);
+      if(blob&&lib.ebooks.some(b=>b.id===id)){setBookCover(id,blob);renderLibrary()}
+    }catch(e){console.warn("No cover from the PDF's first page",e)}finally{clearTimeout(timer);task?.destroy()}}
   function dropBookCover(id){const old=bookCovers.get(id);if(old)URL.revokeObjectURL(old);bookCovers.delete(id);folderDb("readwrite",s=>s.delete("cover:"+id)).catch(()=>{})}
   async function restoreBookCovers(){const range=IDBKeyRange.bound("cover:","cover:\uffff");let keys,blobs;try{keys=await folderDb("readonly",s=>s.getAllKeys(range));blobs=await folderDb("readonly",s=>s.getAll(range))}catch{return}
     keys.forEach((k,i)=>{const id=k.slice(6);if(!bookCovers.has(id))showBookCover(id,blobs[i])});if(keys.length)renderLibrary()}
@@ -2066,6 +2086,7 @@ details.more>summary{font-size:26px!important;line-height:1;min-width:40px;justi
     for(const f of found){const name=f.path.split("/").pop();let b=lib.ebooks.find(x=>x.id===f.path);if(!b){const same=lib.ebooks.filter(x=>x.path.split("/").pop()===name);if(same.length===1&&(!f.path.includes("/")||!same[0].path.includes("/")))b=same[0]}
       const isNew=!b;if(isNew){b={id:f.path,path:f.path,title:name.replace(BOOK,"").replace(/_+/g," ").trim()||name,author:"",format:name.split(".").pop().toUpperCase(),folder:f.path.includes("/")?f.path.slice(0,f.path.lastIndexOf("/")):""};fresh.push(b);added++}
       bookFiles.set(b.id,f.getFile);
+      if(b.format==="PDF"&&!f.getImage)autoQueue=autoQueue.then(()=>pdfCover(b.id,f.getFile));
       try{if(f.getImage)setBookCover(b.id,await f.getImage());if(b.format==="EPUB"){const info=await readEpub(await f.getFile());if(info.cover&&!f.getImage)setBookCover(b.id,info.cover);if(isNew){b.title=info.title||b.title;b.author=info.author||"";if(info.isbn)b.isbn=info.isbn}}}catch{}}
     lib.ebooks.push(...fresh);if(!quiet||added)persist();renderLibrary();fresh.slice(0,15).forEach(b=>autoCover("ebooks",b.id));if(!quiet)await tell(`Found ${found.length} book${found.length===1?"":"s"}`,`${added} new.`,"✓")}
   async function traverse(handle,prefix,out,skipped){const entries=[];try{for await(const e of handle.values())entries.push(e)}catch{skipped.push(prefix);return}entries.sort((a,b)=>natural(a.name,b.name));const files=entries.filter(e=>e.kind==="file"),images=files.filter(e=>PICTURE.test(e.name)),books=files.filter(e=>BOOK.test(e.name));
@@ -2116,7 +2137,7 @@ details.more>summary{font-size:26px!important;line-height:1;min-width:40px;justi
       const p=Object.fromEntries(fmts.parts.formatToParts(d).map(x=>[x.type,x.value]));
       for(const[id,v]of[["clockYear",p.year],["clockMonth",p.month],["clockDay",p.day],["clockWeekday",p.weekday]])$(id).textContent=v;
       {const y=+p.year,mo=new Date(Date.parse(p.month+" 1, 2000")).getMonth(),day=+p.day,t=Date.UTC(y,mo,day),frac=(+p.hour*60+ +p.minute)/1440,wd=(new Date(t).getUTCDay()+6)%7;calNow=new Date(t).toISOString().slice(0,10);
-        for(const[k,done,len]of[["Year",(t-Date.UTC(y,0,1))/864e5,(Date.UTC(y+1,0,1)-Date.UTC(y,0,1))/864e5],["Month",day-1,new Date(Date.UTC(y,mo+1,0)).getUTCDate()],["Week",wd,7]]){const r=(done+frac)/len*100,v=k==="Year"?(Math.floor(r*10)/10).toFixed(1):Math.round(r);$("sp"+k).value=v;$("sp"+k+"T").textContent=k+": "+v+"%"}}
+        for(const[k,done,len]of[["Year",(t-Date.UTC(y,0,1))/864e5,(Date.UTC(y+1,0,1)-Date.UTC(y,0,1))/864e5],["Month",day-1,new Date(Date.UTC(y,mo+1,0)).getUTCDate()],["Week",wd,7]]){const r=(done+frac)/len*100,v=r.toFixed(2);$("sp"+k).value=v;$("sp"+k+"T").textContent=k+": "+v+"%"}}
       $("clockZoneName").textContent=fmts.offset!==null?offsetName(fmts.offset):zone==="UTC"?"GMT / UTC":(zone==="local"?"Local ("+Intl.DateTimeFormat().resolvedOptions().timeZone+")":zone.replace(/_/g," "))+" · "+(fmts.name.formatToParts(d).find(x=>x.type==="timeZoneName")?.value||"");
       timer=setTimeout(tick,1000-now%1000+5)}
     const change=()=>{writeJson(CLOCK_KEY,{zone,h12});build();tick()};
@@ -2202,7 +2223,8 @@ todo:["To-Do",[`${tap} “New list…” to make a list.`,`Add items with “Lis
 apps:["Apps Linked",[`Use “Add app” to save a name with a link or path.`,`Turn on “Local” to show a path you can copy instead of opening a link.`,`“AI” keeps your AI tools together, sorted by category.`]],
 money:["Money Manager",[`Pick the currency at the top. It changes the symbol only, with no conversion.`,`In rupiah, amounts are in thousands: typing 9 means Rp9k.`,touch?`Enter an amount with the on-screen keypad.`:`Enter an amount with the keypad.`,`Then choose Income, Spend, To savings or From savings.`]],
 folio:["Folio",[`Choose a section tab, such as novels, films or games.`,`${tap} the “Add” button at the top to add an entry.`,`Use the search box to find one.`,`Game series: “Release order” sorts by release date.`,`“Story order” is your own order: arrange games with ↑ ↓. Until then, they show in the order added.`]],
-leaf:["Leaf",[`Add EPUB or PDF files with “Add files”.`,phone||touch?`If folder scanning isn’t offered on this device, add the files directly.`:`“Scan folder” adds the books in a folder.`,`Use the search box to find a book.`]]
+leaf:["Leaf",[`Add EPUB or PDF files with “Add files”.`,phone||touch?`If folder scanning isn’t offered on this device, add the files directly.`:`“Scan folder” adds the books in a folder.`,`Use the search box to find a book.`]],
+install:["Install and shortcuts",["On iPhone: open the hosted Goodiys page in Safari, tap Share, then Add to Home Screen.","On Android: open the hosted page in Chrome, tap the menu, then Install app or Add to Home screen.","On PC: open the hosted page in Edge or Chrome, then use the browser menu to Install Goodiys or Create shortcut.","The hosted site must be online for sync and updates. A shortcut opens the same site."]]
 }}
 function open(){
 const g=guides(),phone=matchMedia("(max-width:767.98px)").matches;
@@ -2213,6 +2235,7 @@ $("helpHeading").textContent=g[key]?"How to use "+g[key][0]:"How to use Goodiys"
 const body=$("helpBody");body.replaceChildren();
 const section=(title,lines)=>{if(title){const t=document.createElement("h3");t.textContent=title;body.append(t)}const u=document.createElement("ul");for(const x of lines){const li=document.createElement("li");li.textContent=x;u.append(li)}body.append(u)};
 for(const[t,l]of list)section(g[key]?"":t,l);
+if(key==="settings")section("Install and shortcuts",g.install[1]);
 if(!g[key])section("Getting around",[phone?"Use the bar at the bottom. “More” holds the other sections.":"Use the menu on the left.","The search bar at the top finds things and captures quick ideas."]);
 $("helpDialog").showModal();$("helpDialog").scrollTop=0;
 }
@@ -2247,8 +2270,8 @@ if(!row.matches(".card-options,.note-tools,.money-row,.row")){const tools=make("
 row.classList.add("action-row");const all=[...row.querySelectorAll(":scope>button")];
 if(row.closest("#page-map,#page-sheet")){row.classList.add("pair");for(const x of all)if(danger.test(label(x)))x.classList.add("danger-item");all.find(x=>label(x)==="Archive")?.classList.add("push");continue}
 const folio=row.closest("#libList,#seriesDialog")&&host.matches("article,.lib-row,.lib-card")&&!all.some(x=>label(x)==="Open");
-const keep=folio?null:["Open","Edit","Details","Restore"].map(n=>all.find(x=>label(x)===n&&!x.disabled)).find(Boolean);
-const move=row.matches(".row")?all.filter(x=>danger.test(label(x))):all.filter(x=>x!==keep);if(folio){const done=row.parentElement.querySelector(":scope>.lib-done");if(done)move.unshift(done)}
+const keep=folio?null:["Open","Edit","Details","Restore"].map(n=>all.find(x=>label(x)===n&&!x.disabled&&!(n==="Edit"&&all.some(y=>label(y)==="Open")))).find(Boolean);
+const move=row.matches(".row")?all.filter(x=>danger.test(label(x))||label(x)==="Edit"):all.filter(x=>x!==keep);if(folio){const done=row.parentElement.querySelector(":scope>.lib-done");if(done)move.unshift(done)}
 if(keep){keep.classList.add("row-main");row.prepend(keep)}
 if(row.matches(".card-options"))row.closest("article")?.append(row);
 dots(host,row,move);if(!row.querySelector("button,select"))row.classList.add("empty-row")}
@@ -2266,5 +2289,13 @@ if(page==="money")items=["I borrowed","I lent"].map(t=>[t,()=>find(t)?.click()])
 if(page==="library"){if(find("Add files"))items=["Scan folder","Rescan","Add files"].filter(find).map(t=>[t,()=>find(t).click()]);else return $("libAdd").click()}
 if(!menu.hidden){menu.hidden=true;return}
 menu.replaceChildren(...items.map(([t,f])=>{const b=make("button");b.type="button";b.textContent=t;b.onclick=()=>{menu.hidden=true;f()};return b}));menu.hidden=false});
-document.addEventListener("click",e=>{if(!e.target.closest("#fab,#fabMenu"))menu.hidden=true},true)})()</script><style>.app-item .app-wrench{position:absolute;top:2px;right:2px;z-index:2;min-width:28px!important;min-height:28px!important}.app-item>.app-local{top:auto;right:auto;bottom:6px;left:6px}.app-item:has(.app-wrench) .app-tile{padding-top:30px!important}.app-item.local:not(:has(.app-wrench)) .app-tile{padding-top:8px!important}.app-item.local .app-tile{padding-bottom:26px!important}</style><style>.note-flag{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:0;border:0;background:transparent;color:var(--accent-primary);cursor:pointer}.lib-head{flex-wrap:wrap}.lib-head:has(>.grip)>h3{order:-1;flex:1 0 100%}.lib-head:has(>.grip)>details.more{order:1;margin-left:0!important}.lib-head>.note-flag{order:2}.lib-head:has(>.grip)>details.more>.more-menu{left:0;right:auto}.lib-arrows:has(>.note-flag){display:grid;grid-template-columns:auto auto;align-content:start;justify-items:center}.lib-arrows:has(>.note-flag)>*{grid-column:2}.lib-arrows>.note-flag{grid-column:1!important;grid-row:1}</style><style>.app-item .app-tile{padding-bottom:26px!important}.app-grid{grid-auto-rows:1fr}</style></body>
+document.addEventListener("click",e=>{if(!e.target.closest("#fab,#fabMenu"))menu.hidden=true},true)})()</script><style>.app-item .app-wrench{position:absolute;top:2px;right:2px;z-index:2;min-width:28px!important;min-height:28px!important}.app-item>.app-local{top:auto;right:auto;bottom:6px;left:6px}.app-item:has(.app-wrench) .app-tile{padding-top:30px!important}.app-item.local:not(:has(.app-wrench)) .app-tile{padding-top:8px!important}.app-item.local .app-tile{padding-bottom:26px!important}</style><style>.note-flag{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:40px;padding:0;border:0;background:transparent;color:var(--accent-primary);cursor:pointer}.lib-head{flex-wrap:wrap}.lib-head:has(>.grip)>h3{order:-1;flex:1 0 100%}.lib-head:has(>.grip)>details.more{order:1;margin-left:0!important}.lib-head>.note-flag{order:2}.lib-head:has(>.grip)>details.more>.more-menu{left:0;right:auto}.lib-arrows:has(>.note-flag){display:grid;grid-template-columns:auto auto;align-content:start;justify-items:center}.lib-arrows:has(>.note-flag)>*{grid-column:2}.lib-arrows>.note-flag{grid-column:1!important;grid-row:1}</style><style>.app-item .app-tile{padding-bottom:26px!important}.app-grid{grid-auto-rows:1fr}</style><style>#moneyDebts .debt>.action-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:5px!important}#moneyDebts .debt>.action-row .field{width:100%!important;min-width:0;margin:0;padding-left:8px!important;padding-right:4px!important}#moneyDebts .debt>.action-row button{min-width:0;white-space:nowrap;font-size:12px!important;padding-left:6px!important;padding-right:6px!important}@media(max-width:340px){#moneyDebts .debt>.action-row{gap:3px!important}#moneyDebts .debt>.action-row button{font-size:11px!important;padding-left:4px!important;padding-right:4px!important}}.lib-card .lib-head{align-items:center;gap:8px}.lib-card .lib-head>h3{overflow-wrap:anywhere;min-width:0}</style><style>/* Apps Linked and AI: four larger tiles in each row */
+#appRows.app-grid,#dashApps.app-grid,#aiList .app-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px}
+.app-grid .app-item .app-tile,.app-grid .app-add{min-height:136px!important;font-size:15px;gap:10px}
+.app-grid .app-item .app-logo{width:64px;height:64px;border-radius:16px;font-size:28px}
+@media(max-width:600px){#appRows.app-grid,#dashApps.app-grid,#aiList .app-grid{gap:6px}
+.app-grid .app-item .app-tile,.app-grid .app-add{min-height:112px!important;font-size:12px;gap:6px}
+.app-grid .app-item .app-logo{width:48px;height:48px;border-radius:12px;font-size:21px}}
+</style>
+</body>
 </html>
